@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LibrasLingo · Vivências</title>
+
+    <!-- PWA -->
+    <link rel="manifest" href="vivencias/manifest.json">
+    <meta name="theme-color" content="#58cc02">
+
+    <!-- Fontes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+
+    <!-- Estilos -->
+    <link rel="stylesheet" href="vivencias/css/styles.css">
+</head>
+<body>
+
+<div class="app">
+
+    <!-- =========================================================
+         TELA 1 · LOGIN / CADASTRO
+    ========================================================= -->
+    <section id="screen-login" class="screen active">
+        <div class="card card--auth">
+            <div class="logo" aria-hidden="true">🤟</div>
+            <h1 class="brand-title">LibrasLingo</h1>
+            <p id="auth-subtitle" class="muted" style="margin-top:0;">Crie sua conta para começar!</p>
+
+            <div class="stack-sm mt-3" style="text-align:left;">
+                <input id="name"  class="input" type="text"  placeholder="Seu nome">
+                <input id="email" class="input" type="email" placeholder="E-mail">
+                <div class="input-group">
+                    <input id="pass" class="input" type="password" placeholder="Senha" style="padding-right:44px;">
+                    <span id="eye-icon" class="eye" role="button" aria-label="Mostrar senha">👁️</span>
+                </div>
+                <p id="forgot-pass" class="small text-center" style="display:none; margin:0;">
+                    <a href="#" onclick="alert('Email de recuperação enviado!'); return false;">Esqueci minha senha</a>
+                </p>
+            </div>
+
+            <button id="btn-auth" class="btn btn--brand mt-3">CRIAR CONTA</button>
+
+            <p class="small mt-2" style="margin-bottom:0;">
+                <span id="auth-toggle-text">Já tem uma conta?</span>
+                <a id="auth-link" href="#" style="color:var(--accent); font-weight:800; text-decoration:none;">Entrar</a>
+            </p>
+        </div>
+    </section>
+
+
+    <!-- =========================================================
+         TELA 2 · MENU PRINCIPAL
+    ========================================================= -->
+    <section id="screen-menu" class="screen">
+
+        <!-- Topo: XP + ações -->
+        <header class="topbar">
+            <div class="xp-pill">
+                <span class="xp-pill__icon">✨</span>
+                <div>
+                    <strong id="xp-total">0</strong>
+                    <div class="eyebrow">Total XP</div>
+                </div>
+            </div>
+            <div class="topbar__actions">
+                <button id="btn-theme" class="icon-btn" title="Modo escuro">🌙</button>
+                <span id="streak" class="streak-pill">🔥 0 dias</span>
+            </div>
+        </header>
+
+        <!-- Saudação -->
+        <div class="greeting">
+            <h2>Olá, <span id="user-name" class="user">Aluno</span>!</h2>
+            <p class="small" style="margin:4px 0 0;">Continue de onde parou 👇</p>
+        </div>
+
+        <!-- Card de progresso do curso -->
+        <div class="course-progress">
+            <div class="eyebrow">Progresso do Curso</div>
+            <div class="progress-bar">
+                <div id="course-progress" class="progress-bar__fill"></div>
+            </div>
+            <small id="course-progress-text">Você está começando sua jornada!</small>
+        </div>
+
+        <!-- Módulos -->
+        <div class="modules-title eyebrow">Módulos</div>
+        <div id="modules-list" class="stack-sm"></div>
+
+        <!-- Dicionário -->
+        <button id="btn-dict" class="btn btn--accent mt-2">📖 MEU DICIONÁRIO</button>
+
+        <!-- Conquistas -->
+        <div class="achievements">
+            <div class="eyebrow">Conquistas</div>
+            <div class="achievements__list">
+                <div class="badge is-active" title="Bem-vindo">🥇</div>
+                <div id="badge-perfect"  class="badge" title="Lição perfeita">⭐</div>
+                <div id="badge-explorer" class="badge" title="Explorador">🔓</div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- =========================================================
+         TELA 3 · DICIONÁRIO
+    ========================================================= -->
+    <section id="screen-dict" class="screen">
+        <header class="lesson-head">
+            <button id="btn-dict-back" class="lesson-head__close" aria-label="Voltar">←</button>
+            <h2 style="flex:1;">Meu Dicionário</h2>
+        </header>
+        <p class="small muted" style="margin-top:-6px;">Sinais que você já desbloqueou</p>
+        <div id="dict-list" class="dict-grid"></div>
+    </section>
+
+
+    <!-- =========================================================
+         TELA 4 · INTRO DO MÓDULO (antes do quiz)
+    ========================================================= -->
+    <section id="screen-intro" class="screen">
+        <header class="lesson-head">
+            <button id="btn-intro-close" class="lesson-head__close" aria-label="Fechar">✕</button>
+            <div style="flex:1;">
+                <div class="eyebrow" id="intro-module">SAUDAÇÕES</div>
+                <h3 style="margin-top:2px;">Vamos aprender!</h3>
+            </div>
+            <span id="intro-progress" class="small muted">1 / 5</span>
+        </header>
+
+        <p class="lesson-subtitle">Observe o sinal e memorize o seu significado.</p>
+        <div id="intro-card" class="gif-box"><img id="intro-gif" src="" alt=""></div>
+        <h1 id="intro-word" class="lesson-word">PALAVRA</h1>
+        <button id="btn-intro-next" class="btn btn--accent">ENTENDI, PRÓXIMO</button>
+    </section>
+
+
+    <!-- =========================================================
+         TELA 5 · LIÇÃO (múltipla escolha)
+    ========================================================= -->
+    <section id="screen-lesson" class="screen">
+        <header class="lesson-head">
+            <button id="btn-lesson-close" class="lesson-head__close" aria-label="Fechar">✕</button>
+            <div class="lesson-head__bar"><i id="lesson-bar"></i></div>
+            <span id="lives" class="hearts"></span>
+        </header>
+
+        <h3 class="text-center" style="margin-bottom:4px;">O que este sinal significa?</h3>
+        <div class="gif-box"><img id="lesson-gif" src="" alt=""></div>
+        <div id="options" class="stack-sm"></div>
+        <button id="btn-verify" class="btn btn--brand mt-2" disabled>VERIFICAR</button>
+
+        <div id="feedback" class="feedback">
+            <h3 id="feedback-msg"></h3>
+            <button id="btn-continue" class="btn btn--brand">CONTINUAR</button>
+        </div>
+    </section>
+
+</div>
+
+<!-- Scripts -->
+<script src="vivencias/js/data.js"></script>
+<script src="vivencias/js/app.js"></script>
+<footer class="creditos">
+   Feito por Lara Rosario e Maria Heloísa 💖
+</footer>
+</body>
+</html>

@@ -1,0 +1,524 @@
+/* =============================================================
+   LibrasLingo · Vivências — Folha de estilos
+   -------------------------------------------------------------
+   Sumário:
+     1. Variáveis (cores, espaços, sombras) e modo escuro
+     2. Reset / base
+     3. Tipografia
+     4. Layout geral (body, screens, container)
+     5. Componentes: cards, inputs, botões
+     6. Cabeçalho do menu (XP, ofuscamento, streak)
+     7. Módulos (botões com gradiente por categoria)
+     8. Tela de lição (progresso, vidas, gif-box, feedback)
+     9. Dicionário (grid)
+    10. Conquistas (badges)
+    11. Animações e utilitários
+============================================================= */
+
+
+/* =============================================================
+   1. VARIÁVEIS
+============================================================= */
+:root {
+    /* Cores principais */
+    --brand:           #58cc02;
+    --brand-dark:      #58a700;
+    --brand-soft:      #d7ffb8;
+    --accent:          #1cb0f6;
+    --accent-soft:     #e1f5fe;
+    --danger:          #ff4b4b;
+    --danger-soft:     #ffdfe0;
+    --gold:            #ffc83d;
+
+    /* Gradientes dos módulos */
+    --g-basico:    linear-gradient(135deg,#58cc02,#8fe02b);
+    --g-alimentos: linear-gradient(135deg,#ff8a3d,#ffb26b);
+    --g-familia:   linear-gradient(135deg,#e91e63,#ff79a8);
+    --g-cores:     linear-gradient(135deg,#1cb0f6,#5ed1ff);
+    --g-numeros:   linear-gradient(135deg,#9c27b0,#c874e0);
+
+    /* Neutros - tema claro */
+    --bg:        #f7f9fc;
+    --bg-accent: #eef3fa;
+    --surface:   #ffffff;
+    --border:    #e6ebf1;
+    --text:      #2b2d42;
+    --text-soft: #6b7280;
+    --muted:     #9aa3b2;
+
+    /* Espaços e raios */
+    --radius-sm: 12px;
+    --radius:    18px;
+    --radius-lg: 26px;
+
+    /* Sombras */
+    --shadow-sm: 0 2px 6px rgba(24,39,75,.06);
+    --shadow:    0 8px 24px rgba(24,39,75,.08);
+    --shadow-lg: 0 14px 40px rgba(24,39,75,.14);
+
+    /* Efeito de botão "duolingo" (borda-sombra inferior) */
+    --btn-press: 0 4px 0 rgba(0,0,0,.18);
+}
+
+/* Modo escuro */
+body.dark-mode {
+    --bg:        #0f1117;
+    --bg-accent: #151923;
+    --surface:   #1a1f2b;
+    --border:    #2a3142;
+    --text:      #e8eaf0;
+    --text-soft: #a4adbe;
+    --muted:     #6b7280;
+    --brand-soft:#193a14;
+    --accent-soft:#0e2b3a;
+    --danger-soft:#3a1414;
+    --shadow-sm: 0 2px 6px rgba(0,0,0,.3);
+    --shadow:    0 8px 24px rgba(0,0,0,.35);
+    --shadow-lg: 0 14px 40px rgba(0,0,0,.45);
+}
+
+
+/* =============================================================
+   2. RESET
+============================================================= */
+*,*::before,*::after { box-sizing: border-box; }
+html,body { margin: 0; padding: 0; }
+button { font-family: inherit; }
+a { color: inherit; }
+
+
+/* =============================================================
+   3. TIPOGRAFIA
+============================================================= */
+body {
+    font-family: 'Nunito', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    font-weight: 500;
+    color: var(--text);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+}
+h1,h2,h3 {
+    font-family: 'Fredoka', 'Nunito', sans-serif;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    margin: 0;
+}
+h1 { font-size: 32px; }
+h2 { font-size: 22px; }
+h3 { font-size: 17px; }
+.small { font-size: 13px; color: var(--text-soft); }
+.eyebrow {
+    font-size: 11px; font-weight: 800; letter-spacing: .15em;
+    color: var(--muted); text-transform: uppercase;
+}
+
+
+/* =============================================================
+   4. LAYOUT
+============================================================= */
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    /* Fundo com gradiente sutil */
+    background:
+        radial-gradient(1200px 600px at -10% -10%, rgba(88,204,2,.06), transparent 60%),
+        radial-gradient(900px 500px at 110% 10%, rgba(28,176,246,.06), transparent 60%),
+        var(--bg);
+    background-attachment: fixed;
+    transition: background .3s, color .3s;
+}
+.app {
+    width: 100%;
+    max-width: 460px;
+    min-height: 100vh;
+    padding: 20px;
+    position: relative;
+}
+.screen { display: none; flex-direction: column; gap: 16px; min-height: 100vh; }
+.screen.active { display: flex; }
+
+
+/* =============================================================
+   5. COMPONENTES
+============================================================= */
+
+/* Cards */
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    box-shadow: var(--shadow);
+}
+.card--auth {
+    margin-top: 12vh;
+    padding: 36px 28px;
+    text-align: center;
+}
+
+/* Inputs */
+.input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-accent);
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    outline: none;
+    transition: border-color .15s, background .2s;
+    margin-bottom: 12px;
+}
+.input::placeholder { color: var(--muted); font-weight: 500; }
+.input:focus { border-color: var(--accent); background: var(--surface); }
+
+.input-group { position: relative; }
+.input-group .eye {
+    position: absolute; right: 14px; top: 13px;
+    cursor: pointer; font-size: 18px; user-select: none;
+    opacity: .6; transition: opacity .2s;
+}
+.input-group .eye:hover { opacity: 1; }
+
+/* Botões */
+.btn {
+    width: 100%;
+    padding: 15px 18px;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: var(--btn-press);
+    transition: transform .06s, box-shadow .15s, filter .15s;
+    color: white;
+    background: var(--text-soft);
+}
+.btn:hover { filter: brightness(1.05); }
+.btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.18); }
+.btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+
+.btn--brand  { background: var(--brand); }
+.btn--accent { background: var(--accent); }
+.btn--danger { background: var(--danger); }
+.btn--ghost {
+    background: var(--surface); color: var(--text);
+    box-shadow: 0 0 0 2px var(--border) inset, 0 3px 0 var(--border);
+}
+
+/* Botão de opção de resposta */
+.option {
+    width: 100%;
+    padding: 16px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 700; font-size: 15px;
+    text-transform: uppercase; letter-spacing: .03em;
+    cursor: pointer;
+    text-align: center;
+    box-shadow: 0 3px 0 var(--border);
+    transition: border-color .15s, background .2s, transform .06s;
+    margin-bottom: 10px;
+}
+.option:hover { border-color: var(--accent); }
+.option.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    box-shadow: 0 3px 0 var(--accent);
+}
+.option:active { transform: translateY(1px); }
+
+
+/* =============================================================
+   6. CABEÇALHO DO MENU (XP, modo escuro, streak)
+============================================================= */
+.topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 8px 0 4px;
+}
+.xp-pill {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 8px 14px 8px 8px;
+    border-radius: 999px;
+    box-shadow: var(--shadow-sm);
+}
+.xp-pill__icon {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--gold), #ff9800);
+    color: white; display: grid; place-items: center; font-size: 14px;
+}
+.xp-pill strong { font-size: 17px; font-weight: 800; color: var(--text); }
+
+.topbar__actions { display: flex; gap: 10px; align-items: center; }
+.icon-btn {
+    width: 40px; height: 40px; border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 17px; cursor: pointer;
+    display: grid; place-items: center;
+    box-shadow: var(--shadow-sm);
+    transition: transform .1s, background .2s;
+}
+.icon-btn:hover { transform: translateY(-1px); }
+
+.streak-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 999px;
+    background: linear-gradient(135deg, #ff6a00, #ee0979);
+    color: white; font-weight: 800; font-size: 13px;
+    box-shadow: var(--shadow-sm);
+}
+
+/* Saudação + cartão de progresso */
+.greeting { margin-top: 6px; }
+.greeting h2 { font-size: 26px; }
+.greeting .user { color: var(--accent); }
+
+.course-progress {
+    background: linear-gradient(135deg,#1cb0f6 0%,#4aa8f0 100%);
+    color: white;
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+}
+.course-progress::after {
+    content: ""; position: absolute; right: -30px; top: -30px;
+    width: 140px; height: 140px; border-radius: 50%;
+    background: rgba(255,255,255,.1);
+}
+.course-progress .eyebrow { color: rgba(255,255,255,.85); }
+.progress-bar { background: rgba(255,255,255,.25); height: 8px; border-radius: 999px; overflow: hidden; margin: 10px 0 8px; }
+.progress-bar__fill { height: 100%; background: white; border-radius: inherit; transition: width 1s ease; }
+
+
+/* =============================================================
+   7. MÓDULOS (lista de botões grandes com gradiente)
+============================================================= */
+.modules-title { margin-top: 8px; margin-bottom: 2px; }
+
+.module {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 18px;
+    border: none;
+    border-radius: var(--radius);
+    color: white;
+    cursor: pointer;
+    box-shadow: var(--shadow), 0 5px 0 rgba(0,0,0,.18);
+    transition: transform .08s, filter .15s;
+    text-align: left;
+    width: 100%;
+    font-family: 'Fredoka', 'Nunito', sans-serif;
+    font-weight: 600;
+}
+.module:hover { filter: brightness(1.05); }
+.module:active { transform: translateY(2px); box-shadow: var(--shadow-sm), 0 2px 0 rgba(0,0,0,.18); }
+
+.module__num {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: rgba(255,255,255,.22);
+    display: grid; place-items: center;
+    font-weight: 800; font-size: 15px;
+    flex-shrink: 0;
+}
+.module__label { flex: 1; font-size: 18px; letter-spacing: -.01em; }
+.module__status { font-size: 18px; opacity: .9; }
+
+.module--basico    { background: var(--g-basico); }
+.module--alimentos { background: var(--g-alimentos); }
+.module--familia   { background: var(--g-familia); }
+.module--cores     { background: var(--g-cores); }
+.module--numeros   { background: var(--g-numeros); }
+
+.module.locked {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1.5px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    cursor: not-allowed;
+    filter: grayscale(.4);
+}
+.module.locked .module__num { background: var(--bg-accent); color: var(--muted); }
+
+
+/* =============================================================
+   8. TELA DE LIÇÃO / INTRO
+============================================================= */
+.lesson-head {
+    display: flex; align-items: center; gap: 14px;
+    padding: 6px 2px 4px;
+}
+.lesson-head__close {
+    width: 36px; height: 36px; border-radius: 12px;
+    border: none; background: transparent;
+    font-size: 20px; color: var(--muted); cursor: pointer;
+}
+.lesson-head__close:hover { color: var(--text); }
+.lesson-head__bar {
+    flex: 1; height: 14px; background: var(--border);
+    border-radius: 999px; overflow: hidden;
+}
+.lesson-head__bar > i {
+    display: block; height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--brand), #8fe02b);
+    border-radius: inherit;
+    transition: width .4s ease;
+}
+.hearts { color: var(--danger); font-size: 18px; font-weight: 700; }
+
+.gif-box {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    display: grid; place-items: center;
+    overflow: hidden;
+}
+.gif-box img { width: 100%; height: 100%; object-fit: contain; }
+
+.lesson-word {
+    text-align: center; margin: 10px 0 14px;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 30px; color: var(--text);
+}
+.lesson-subtitle { text-align: center; color: var(--text-soft); font-weight: 600; }
+
+.feedback {
+    position: fixed; bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 100%; max-width: 460px;
+    padding: 22px 20px 26px;
+    border-radius: 26px 26px 0 0;
+    display: none;
+    z-index: 20;
+    animation: slide-up .25s ease;
+}
+.feedback h3 { margin-bottom: 14px; font-size: 20px; }
+.feedback--correct { background: var(--brand-soft); color: var(--brand-dark); border-top: 4px solid #b8e695; }
+.feedback--wrong   { background: var(--danger-soft); color: var(--danger); border-top: 4px solid #ffc1c1; }
+
+
+/* =============================================================
+   9. DICIONÁRIO
+============================================================= */
+.dict-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+.dict-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 12px 14px;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    transition: transform .1s, box-shadow .15s;
+}
+.dict-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.dict-card img {
+    width: 100%; aspect-ratio: 1/1;
+    object-fit: cover;
+    border-radius: 12px;
+    background: var(--bg-accent);
+    margin-bottom: 8px;
+}
+.dict-card .name { font-weight: 800; font-size: 13px; letter-spacing: .02em; }
+
+
+/* =============================================================
+   10. CONQUISTAS
+============================================================= */
+.achievements {
+    margin-top: 10px; padding-top: 18px;
+    border-top: 1px solid var(--border);
+    margin-bottom: 30px;
+}
+.achievements__list {
+    display: flex; justify-content: space-around; gap: 10px; margin-top: 10px;
+}
+.badge {
+    width: 56px; height: 56px; border-radius: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: grid; place-items: center;
+    font-size: 26px;
+    filter: grayscale(100%); opacity: .45;
+    transition: filter .4s, opacity .4s, transform .2s;
+}
+.badge.is-active {
+    filter: grayscale(0); opacity: 1;
+    box-shadow: 0 4px 14px rgba(255,200,61,.35);
+}
+
+
+/* =============================================================
+   11. ANIMAÇÕES E UTILITÁRIOS
+============================================================= */
+@keyframes slide-up {
+    from { transform: translate(-50%, 100%); opacity: .4; }
+    to   { transform: translate(-50%, 0);    opacity: 1; }
+}
+@keyframes pop {
+    0% { transform: scale(1); } 40% { transform: scale(1.08); } 100% { transform: scale(1); }
+}
+.pop { animation: pop .35s ease; }
+
+.text-center { text-align: center; }
+.muted       { color: var(--text-soft); }
+.mt-2        { margin-top: 16px; }
+.mt-3        { margin-top: 24px; }
+.mt-4        { margin-top: 32px; }
+.stack-sm > * + * { margin-top: 8px; }
+
+
+/* =============================================================
+   LOGO / MASCOTE (SVG container)
+============================================================= */
+.logo {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 84px; height: 84px; border-radius: 28px;
+    background: linear-gradient(135deg, var(--brand) 0%, #8fe02b 100%);
+    box-shadow: var(--shadow-lg), inset 0 -6px 0 rgba(0,0,0,.12);
+    margin: 0 auto 18px;
+    color: white; font-size: 44px;
+}
+.brand-title {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 36px; color: var(--brand); font-weight: 600;
+    letter-spacing: -.02em;
+    margin-bottom: 4px;
+}
+
+
+/* =============================================================
+   RESPONSIVO
+============================================================= */
+@media (max-width: 380px) {
+    .app { padding: 14px; }
+    h1 { font-size: 28px; }
+    .brand-title { font-size: 30px; }
+}
+.creditos{
+    position: fixed;
+    bottom: 10px;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    font-size: 13px;
+    color: #888;
+    font-weight: 600;
+    z-index: 999;
+}

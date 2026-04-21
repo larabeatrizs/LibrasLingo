@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LibrasLingo - Vivências</title>
+    <style>
+        :root {
+            --green: #58cc02; --green-dark: #46a302;
+            --blue: #1cb0f6; --red: #ff4b4b;
+            --gray: #e5e5e5; --text: #4b4b4b;
+            --gold: #ffc107;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 0; background: #fff; color: var(--text);
+            display: flex; justify-content: center;
+        }
+
+        .screen { display: none; width: 100%; max-width: 450px; min-height: 100vh; padding: 20px; box-sizing: border-box; flex-direction: column; }
+        .active { display: flex; }
+
+        /* Estilo dos Cards e Inputs */
+        .card { border: 2px solid var(--gray); border-radius: 20px; padding: 40px 20px; text-align: center; margin-top: 50px; }
+        input { width: 90%; padding: 15px; border: 2px solid var(--gray); border-radius: 15px; margin-bottom: 15px; font-size: 16px; outline: none; transition: 0.3s; box-sizing: border-box;}
+        input:focus { border-color: var(--blue); }
+
+        /* Botões Estilo Duolingo */
+        .btn { 
+            width: 100%; padding: 16px; border-radius: 15px; border: none; 
+            font-weight: bold; font-size: 16px; cursor: pointer; margin-bottom: 12px;
+            text-transform: uppercase; border-bottom: 4px solid rgba(0,0,0,0.2);
+            transition: 0.1s; box-sizing: border-box;
+        }
+        .btn-green { background: var(--green); color: white; }
+        .btn-blue { background: var(--blue); color: white; }
+        .btn-option { background: white; border: 2px solid var(--gray); border-bottom: 4px solid var(--gray); color: var(--text); }
+        .btn:active { transform: translateY(2px); border-bottom-width: 2px; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Seleção de Opção */
+        .selected { border-color: var(--blue) !important; background-color: #e1f5fe !important; color: var(--blue) !important; }
+
+        /* Cabeçalho da Lição */
+        .lesson-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+        .progress-bg { flex-grow: 1; height: 14px; background: var(--gray); margin: 0 15px; border-radius: 10px; }
+        .progress-fill { height: 100%; background: var(--green); width: 0%; border-radius: 10px; transition: 0.5s; }
+        .hearts { color: var(--red); font-size: 20px; font-weight: bold; }
+
+        /* Área do GIF */
+        .gif-box { 
+            width: 100%; height: 260px; background: #f9f9f9; border: 2px solid var(--gray); 
+            border-radius: 20px; display: flex; align-items: center; justify-content: center; 
+            margin-bottom: 20px; overflow: hidden; 
+        }
+        .gif-box img { max-width: 100%; max-height: 100%; border-radius: 10px; }
+
+        /* Feedback Footer */
+        .feedback-bar {
+            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 100%; max-width: 450px; padding: 25px; box-sizing: border-box;
+            display: none; border-radius: 20px 20px 0 0; z-index: 10;
+        }
+        .correct-bar { background: #d7ffb8; color: #58a700; border-top: 2px solid #b8e695; }
+        .wrong-bar { background: #ffdfe0; color: #ea2b2b; border-top: 2px solid #ffc1c1; }
+
+        /* Badge Gray Scale */
+        .badge { font-size: 30px; filter: grayscale(100%); transition: 0.5s; }
+        .badge-active { filter: grayscale(0%); }
+    </style>
+</head>
+<body>
+
+    <div id="screen-login" class="screen active">
+        <div class="card">
+            <h1 style="color: var(--green); font-size: 38px; margin-bottom: 5px;">LibrasLingo</h1>
+            <p id="auth-subtitle">Crie sua conta para começar!</p>
+            
+            <input type="text" id="reg-name" placeholder="Seu nome">
+            <input type="email" id="reg-email" placeholder="E-mail">
+            <input type="password" id="reg-pass" placeholder="Senha">
+            
+            <p id="forgot-pass-link" style="display: none; font-size: 13px; text-align: right; margin-top: -5px; margin-bottom: 15px;">
+                <a href="#" onclick="app.forgotPassword()" style="color: #999; text-decoration: underline;">Esqueci minha senha</a>
+            </p>
+
+            <button class="btn btn-green" id="btn-auth" onclick="app.handleAuth()">CRIAR CONTA</button>
+            
+            <p style="font-size: 14px; margin-top: 15px;">
+                <span id="auth-toggle-text">Já tem uma conta?</span> 
+                <a href="#" onclick="app.toggleAuth()" id="auth-link" style="color: var(--blue); font-weight: bold; text-decoration: none;">Entrar</a>
+            </p>
+        </div>
+    </div>
+
+    <div id="screen-menu" class="screen">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin: 20px 0;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div style="background: var(--gold); padding: 8px; border-radius: 10px; color: white;">✨</div>
+                <div style="text-align: left;">
+                    <span id="display-xp" style="font-size: 18px; font-weight: bold; color: #ff9800;">0</span>
+                    <small style="display: block; color: #999; font-size: 10px; font-weight: bold;">TOTAL XP</small>
+                </div>
+            </div>
+            <div style="background: #fff; padding: 5px 15px; border-radius: 15px; border: 2px solid var(--gray); font-weight: bold; color: var(--red);">🔥 1 Dia</div>
+        </div>
+
+        <h2 style="text-align: left;">Olá, <span id="user-display" style="color: var(--blue);"></span>!</h2>
+        
+        <div style="background: var(--blue); color: white; padding: 20px; border-radius: 20px; margin-bottom: 25px; text-align: left;">
+            <p style="margin: 0; font-weight: bold; font-size: 13px;">PROGRESSO DO CURSO</p>
+            <div style="background: rgba(255,255,255,0.3); height: 10px; border-radius: 5px; margin: 10px 0;">
+                <div id="total-progress" style="background: white; width: 5%; height: 100%; border-radius: 5px; transition: 1s;"></div>
+            </div>
+            <small id="progress-text">Você está começando sua jornada!</small>
+        </div>
+
+        <p style="text-align: left; font-weight: bold; color: #777;">MÓDULOS:</p>
+        
+        <button id="mod-basico" class="btn btn-green" onclick="app.startIntro('basico')">🏠 MÓDULO 1: SAUDAÇÕES</button>
+        <button id="mod-alimentos" class="btn btn-option" onclick="app.startIntro('alimentos')" disabled style="opacity: 0.5;">🍎 MÓDULO 2: ALIMENTOS 🔒</button>
+        <button id="mod-familia" class="btn btn-option" onclick="app.startIntro('familia')" disabled style="opacity: 0.5;">👨‍👩‍👧 MÓDULO 3: FAMÍLIA 🔒</button>
+        <button id="mod-cores" class="btn btn-option" onclick="app.startIntro('cores')" disabled style="opacity: 0.5;">🎨 MÓDULO 4: CORES 🔒</button>
+        <button id="mod-numeros" class="btn btn-option" onclick="app.startIntro('numeros')" disabled style="opacity: 0.5;">🔢 MÓDULO 5: NÚMEROS 🔒</button>
+
+        <div style="margin-top: 30px; border-top: 2px solid var(--gray); padding-top: 20px; margin-bottom: 40px;">
+            <p style="font-weight: bold; color: #999;">CONQUISTAS</p>
+            <div style="display: flex; justify-content: space-around;">
+                <span class="badge badge-active" title="Bem-vindo">🥇</span>
+                <span id="badge-perfect" class="badge" title="Perfeito">⭐</span>
+                <span id="badge-unlock" class="badge" title="Explorador">🔓</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-intro" class="screen" style="text-align: center;">
+        <h2 style="color: var(--blue); margin-top: 30px;">Vamos Aprender!</h2>
+        <p style="color: #777; margin-bottom: 20px;">Observe o sinal e memorize o seu significado.</p>
+        
+        <div class="gif-box" style="border-color: var(--blue);">
+            <img id="intro-gif" src="" alt="Aprender Libras">
+        </div>
+
+        <h1 id="intro-word" style="color: var(--text); font-size: 32px; margin: 10px 0 30px 0;">PALAVRA</h1>
+
+        <button id="btn-next-intro" class="btn btn-blue" onclick="app.nextIntro()">ENTENDI, PRÓXIMO</button>
+    </div>
+
+    <div id="screen-lesson" class="screen">
+        <div class="lesson-header">
+            <span onclick="app.showScreen('screen-menu')" style="cursor:pointer; font-size: 24px;">✕</span>
+            <div class="progress-bg"><div id="lesson-bar" class="progress-fill"></div></div>
+            <div id="lives-display" class="hearts"></div>
+        </div>
+
+        <h3 id="question-title">O que este sinal significa?</h3>
+        <div class="gif-box"><img id="lesson-gif" src="" alt="Libras"></div>
+        <div id="options-container"></div>
+
+        <button id="btn-verify" class="btn btn-green" style="margin-top: 10px;" onclick="app.verify()" disabled>VERIFICAR</button>
+
+        <div id="feedback-bar" class="feedback-bar">
+            <h3 id="feedback-msg" style="margin: 0 0 15px 0;"></h3>
+            <button class="btn btn-green" onclick="app.next()">CONTINUAR</button>
+        </div>
+    </div>
+
+    <script>
+        // makeCard gera uma carta SVG (pode ser trocada por URL de GIF real)
+        function makeCard(word, emoji, color) {
+            const svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 280'>"
+                + "<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>"
+                + "<stop offset='0' stop-color='" + color + "'/>"
+                + "<stop offset='1' stop-color='" + color + "' stop-opacity='.55'/>"
+                + "</linearGradient></defs>"
+                + "<rect width='400' height='280' rx='24' fill='url(#g)'/>"
+                + "<circle cx='200' cy='118' r='70' fill='rgba(255,255,255,.22)'/>"
+                + "<text x='200' y='148' font-size='86' text-anchor='middle' font-family='Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif'>" + emoji + "</text>"
+                + "<text x='200' y='220' font-size='30' font-weight='700' text-anchor='middle' fill='white' font-family='Segoe UI,Arial,sans-serif'>" + word + "</text>"
+                + "<text x='200' y='252' font-size='12' text-anchor='middle' fill='white' opacity='.9' font-family='Segoe UI,Arial,sans-serif' letter-spacing='3'>SINAL EM LIBRAS</text>"
+                + "</svg>";
+            return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+        }
+
+        const app = {
+            username: "", totalXP: 0, lives: 3, score: 0, 
+            currentIdx: 0, introIdx: 0, selectedOption: null, isLoginMode: false,
+            currentQuestions: [], currentModuleKey: "",
+            
+            moduleOrder: ['basico', 'alimentos', 'familia', 'cores', 'numeros'],
+
+            db: {
+                basico: [
+                    { g: "gifs/oi.gif", o: ["OI / OLÁ", "TUDO BEM?", "BOM DIA"],     c: "OI / OLÁ" },
+                    { g: "gifs/obrigado.gif",  o: ["OBRIGADO", "DESCULPA", "POR FAVOR"],    c: "OBRIGADO" },
+                    { g: "gifs/por_favor.gif", o: ["DE NADA", "POR FAVOR", "COM LICENÇA"],  c: "POR FAVOR" },
+                    { g: "gifs/desculpa.gif",  o: ["PRAZER", "ENTENDI", "DESCULPA"],        c: "DESCULPA" },
+                    { g: "gifs/tchau.gif",     o: ["ATÉ LOGO", "TCHAU", "BOA NOITE"],       c: "TCHAU" }
+                ],
+                alimentos: [
+                    { g: "gifs/maca.gif",  o: ["MAÇÃ", "BANANA", "UVA"],    c: "MAÇÃ" },
+                    { g: "gifs/agua.gif",  o: ["SUCO", "ÁGUA", "LEITE"],    c: "ÁGUA" },
+                    { g: "gifs/pao.gif",   o: ["BOLO", "PÃO", "QUEIJO"],    c: "PÃO" },
+                    { g: "gifs/carne.gif", o: ["CARNE", "PEIXE", "OVO"],    c: "CARNE" },
+                    { g: "gifs/doce.gif",  o: ["SALGADO", "DOCE", "AZEDO"], c: "DOCE" }
+                ],
+                familia: [
+                    { g: "gifs/mae.gif",   o: ["PAI", "MÃE", "AVÓ"],       c: "MÃE" },
+                    { g: "gifs/pai.gif",   o: ["TIO", "PAI", "FILHO"],     c: "PAI" },
+                    { g: "gifs/irmao.gif", o: ["IRMÃO", "PRIMO", "AMIGO"], c: "IRMÃO" },
+                    { g: "gifs/avo.gif",   o: ["AVÔ", "AVÓ", "NETO"],      c: "AVÔ" },
+                    { g: "gifs/bebe.gif",  o: ["HOMEM", "MULHER", "BEBÊ"], c: "BEBÊ" }
+                ],
+                cores: [
+                    { g: "gifs/azul.gif",     o: ["VERDE", "AZUL", "AMARELO"],    c: "AZUL" },
+                    { g: "gifs/vermelho.gif", o: ["PRETO", "BRANCO", "VERMELHO"], c: "VERMELHO" },
+                    { g: "gifs/verde.gif",    o: ["VERDE", "CINZA", "ROSA"],      c: "VERDE" },
+                    { g: "gifs/amarelo.gif",  o: ["MARROM", "AMARELO", "ROXO"],   c: "AMARELO" },
+                    { g: "gifs/preto.gif",    o: ["BRANCO", "AZUL", "PRETO"],     c: "PRETO" }
+                ],
+                numeros: [
+                    { g: "gifs/numero_1.gif", o: ["1", "2", "3"], c: "1" },
+                    { g: "gifs/numero_2.gif", o: ["4", "2", "5"], c: "2" },
+                    { g: "gifs/numero_3.gif", o: ["3", "6", "9"], c: "3" },
+                    { g: "gifs/numero_4.gif", o: ["7", "4", "8"], c: "4" },
+                    { g: "gifs/numero_5.gif", o: ["0", "5", "1"], c: "5" }
+                ]
+            },
+
+            showScreen(id) {
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                document.getElementById(id).classList.add('active');
+            },
+
+            // --- LÓGICA DE AUTENTICAÇÃO ATUALIZADA ---
+            toggleAuth() {
+                this.isLoginMode = !this.isLoginMode;
+                document.getElementById('auth-subtitle').innerText = this.isLoginMode ? "Bem-vindo de volta!" : "Crie sua conta para começar!";
+                document.getElementById('btn-auth').innerText = this.isLoginMode ? "ENTRAR" : "CRIAR CONTA";
+                
+                // Esconde o campo "Nome" no Login
+                document.getElementById('reg-name').style.display = this.isLoginMode ? "none" : "block";
+                
+                // Mostra o link "Esqueci minha senha" só no Login
+                document.getElementById('forgot-pass-link').style.display = this.isLoginMode ? "block" : "none";
+                
+                // Muda o texto do rodapé
+                document.getElementById('auth-toggle-text').innerText = this.isLoginMode ? "Ainda não tem conta?" : "Já tem uma conta?";
+                document.getElementById('auth-link').innerText = this.isLoginMode ? "Cadastrar" : "Entrar";
+            },
+
+            handleAuth() {
+                const name = document.getElementById('reg-name').value;
+                const email = document.getElementById('reg-email').value;
+                const pass = document.getElementById('reg-pass').value;
+
+                if (this.isLoginMode) {
+                    // MODO: ENTRAR (Verifica Banco de Dados)
+                    const savedEmail = localStorage.getItem('libras_email');
+                    const savedPass = localStorage.getItem('libras_pass');
+                    const savedName = localStorage.getItem('libras_name');
+
+                    if (!email || !pass) {
+                        return alert("Preencha o e-mail e a senha!");
+                    }
+
+                    if (email === savedEmail && pass === savedPass) {
+                        // Login Sucesso
+                        this.username = savedName;
+                        document.getElementById('user-display').innerText = this.username;
+                        this.showScreen('screen-menu');
+                    } else {
+                        // Login Falhou
+                        alert("E-mail ou senha incorretos! Verifique os seus dados.");
+                    }
+                } else {
+                    // MODO: CRIAR CONTA (Salva no Banco de Dados Local)
+                    if (!name || !email || !pass) {
+                        return alert("Preencha todos os campos para criar a conta!");
+                    }
+
+                    localStorage.setItem('libras_name', name);
+                    localStorage.setItem('libras_email', email);
+                    localStorage.setItem('libras_pass', pass);
+
+                    this.username = name;
+                    document.getElementById('user-display').innerText = this.username;
+                    alert("Conta criada com sucesso! Bem-vindo(a) ao LibrasLingo.");
+                    this.showScreen('screen-menu');
+                }
+            },
+
+            forgotPassword() {
+                const email = document.getElementById('reg-email').value;
+                if(email) {
+                    alert(`Um e-mail de recuperação de senha foi enviado para: ${email}`);
+                } else {
+                    alert("Por favor, preencha o seu e-mail no campo acima para recuperar a senha.");
+                }
+            },
+
+            // --- LÓGICA DA INTRODUÇÃO ---
+            startIntro(moduleKey) {
+                this.currentModuleKey = moduleKey;
+                this.currentQuestions = this.db[moduleKey];
+                this.introIdx = 0;
+                this.loadIntro();
+                this.showScreen('screen-intro');
+            },
+
+            loadIntro() {
+                const q = this.currentQuestions[this.introIdx];
+                document.getElementById('intro-gif').src = q.g;
+                document.getElementById('intro-word').innerText = q.c;
+
+                const btn = document.getElementById('btn-next-intro');
+                if(this.introIdx === this.currentQuestions.length - 1) {
+                    btn.innerText = "COMEÇAR EXERCÍCIOS!";
+                    btn.className = "btn btn-green";
+                } else {
+                    btn.innerText = "ENTENDI, PRÓXIMO";
+                    btn.className = "btn btn-blue";
+                }
+            },
+
+            nextIntro() {
+                this.introIdx++;
+                if(this.introIdx < this.currentQuestions.length) {
+                    this.loadIntro();
+                } else {
+                    this.start(this.currentModuleKey); 
+                }
+            },
+
+            // --- LÓGICA DO EXERCÍCIO ---
+            start(moduleKey) {
+                this.lives = 3; this.score = 0; this.currentIdx = 0;
+                this.updateHearts();
+                this.loadQuestion();
+                this.showScreen('screen-lesson');
+            },
+
+            updateHearts() {
+                document.getElementById('lives-display').innerText = "❤️".repeat(this.lives) + "🖤".repeat(3 - this.lives);
+            },
+
+            loadQuestion() {
+                const q = this.currentQuestions[this.currentIdx];
+                this.selectedOption = null;
+                document.getElementById('lesson-gif').src = q.g;
+                document.getElementById('lesson-bar').style.width = (this.currentIdx / 5 * 100) + "%";
+                document.getElementById('btn-verify').style.display = "block";
+                document.getElementById('btn-verify').disabled = true;
+                document.getElementById('feedback-bar').style.display = "none";
+
+                const container = document.getElementById('options-container');
+                container.innerHTML = "";
+                q.o.forEach(opt => {
+                    const b = document.createElement('button');
+                    b.className = "btn btn-option";
+                    b.innerText = opt;
+                    b.onclick = () => {
+                        document.querySelectorAll('.btn-option').forEach(x => x.classList.remove('selected'));
+                        b.classList.add('selected');
+                        this.selectedOption = opt;
+                        document.getElementById('btn-verify').disabled = false;
+                    };
+                    container.appendChild(b);
+                });
+            },
+
+            verify() {
+                const correct = this.currentQuestions[this.currentIdx].c;
+                const bar = document.getElementById('feedback-bar');
+                document.getElementById('btn-verify').style.display = "none";
+
+                if(this.selectedOption === correct) {
+                    this.score++; this.totalXP += 10;
+                    bar.className = "feedback-bar correct-bar";
+                    document.getElementById('feedback-msg').innerText = "Muito bem! +10 XP ✨";
+                } else {
+                    this.lives--; this.updateHearts();
+                    bar.className = "feedback-bar wrong-bar";
+                    document.getElementById('feedback-msg').innerText = "Ops! O sinal era: " + correct;
+                    if(this.lives <= 0) {
+                        setTimeout(() => { alert("Vidas esgotadas! Tente novamente."); this.showScreen('screen-menu'); }, 300);
+                        return;
+                    }
+                }
+                document.getElementById('display-xp').innerText = this.totalXP;
+                bar.style.display = "block";
+            },
+
+            next() {
+                this.currentIdx++;
+                if(this.currentIdx < this.currentQuestions.length) this.loadQuestion();
+                else this.finish();
+            },
+
+            finish() {
+                if(this.score >= 4) {
+                    let bonus = this.score === 5 ? 50 : 20;
+                    this.totalXP += bonus;
+                    document.getElementById('display-xp').innerText = this.totalXP;
+                    
+                    const currentIndex = this.moduleOrder.indexOf(this.currentModuleKey);
+                    if (currentIndex < this.moduleOrder.length - 1) {
+                        const nextModuleKey = this.moduleOrder[currentIndex + 1];
+                        const nextBtn = document.getElementById('mod-' + nextModuleKey);
+                        
+                        if (nextBtn && nextBtn.disabled) {
+                            nextBtn.disabled = false;
+                            nextBtn.style.opacity = "1";
+                            nextBtn.innerText = nextBtn.innerText.replace('🔒', '🔓');
+                            nextBtn.classList.replace('btn-option', 'btn-green');
+                        }
+                    }
+
+                    const progressPercent = ((currentIndex + 1) / this.moduleOrder.length) * 100;
+                    document.getElementById('total-progress').style.width = progressPercent + "%";
+                    document.getElementById('progress-text').innerText = "Continue assim, você está evoluindo!";
+                    
+                    document.getElementById('badge-unlock').classList.add('badge-active');
+                    if(this.score === 5) document.getElementById('badge-perfect').classList.add('badge-active');
+                    
+                    alert(`Incrível! Você acertou ${this.score}/5 e ganhou +${bonus} XP de bônus!`);
+                    this.showScreen('screen-menu');
+                } else {
+                    alert(`Você acertou ${this.score}/5. Precisa de 4 para passar. Tente de novo!`);
+                    this.showScreen('screen-menu');
+                }
+            }
+        };
+    </script>
+</body>
+</html>
